@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12-Hour Animated Clock</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            overflow: hidden;
+            transition: background-color 2s ease;
+        }
+
+        #clock-container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        #time {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 10vw;
+            letter-spacing: -0.02em;
+            color: white;
+            text-shadow: 0px 10px 40px rgba(0,0,0,0.3);
+            user-select: none;
+        }
+
+        #ampm {
+            font-size: 3vw;
+            margin-left: 20px;
+            opacity: 0.8;
+        }
+
+        .glow {
+            position: absolute;
+            width: 60vw;
+            height: 60vw;
+            filter: blur(120px);
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow" id="bg-glow"></div>
+    
+    <div id="clock-container">
+        <div id="time">12:00:00<span id="ampm">AM</span></div>
+    </div>
+
+    <script>
+        const timeDisplay = document.getElementById('time');
+        const bgGlow = document.getElementById('bg-glow');
+        let lastHour = -1;
+
+        // Dynamic Hourly Themes
+        const themes = [
+            { bg: "#020111", text: "#ffd700", glow: "#3a1c71" }, // 12 AM
+            { bg: "#130f40", text: "#f093fb", glow: "#d522e0" }, // 1 AM
+            { bg: "#2c3e50", text: "#18ffff", glow: "#00d2ff" }, // 2 AM
+            { bg: "#1a2a6c", text: "#ff8c00", glow: "#b21f1f" }, // 3 AM
+            { bg: "#000428", text: "#00ffcc", glow: "#004e92" }, // 4 AM
+            { bg: "#141e30", text: "#ffffff", glow: "#243b55" }, // 5 AM
+            { bg: "#ff9a9e", text: "#2c3e50", glow: "#fecfef" }, // 6 AM
+            { bg: "#a1c4fd", text: "#243b55", glow: "#c2e9fb" }, // 7 AM
+            { bg: "#fdfbfb", text: "#eb3349", glow: "#ebedee" }, // 8 AM
+            { bg: "#7028e4", text: "#e5e5e5", glow: "#485eda" }, // 9 AM
+            { bg: "#203a43", text: "#a8ff78", glow: "#2c5364" }, // 10 AM
+            { bg: "#0f2027", text: "#00c6ff", glow: "#203a43" }  // 11 AM
+        ];
+
+        function updateClock() {
+            const now = new Date();
+            let h = now.getHours();
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            
+            // 12-Hour Logic
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const displayHour = h % 12 || 12; // Converts 0 to 12
+
+            timeDisplay.innerHTML = `${displayHour}:${m}:${s}<span id="ampm">${ampm}</span>`;
+
+            // Check if the hour has changed to trigger a theme swap
+            if (h !== lastHour) {
+                lastHour = h;
+                applyTheme(h);
+            }
+        }
+
+        function applyTheme(hour) {
+            // We use the 24-hour index to ensure 24 unique styles if desired, 
+            // or modulo it to loop through the 'themes' array.
+            const theme = themes[hour % themes.length];
+
+            gsap.to("body", { backgroundColor: theme.bg, duration: 2.5, ease: "sine.inOut" });
+            gsap.to(timeDisplay, { color: theme.text, duration: 2.5, ease: "sine.inOut" });
+            gsap.to(bgGlow, { backgroundColor: theme.glow, duration: 3 });
+        }
+
+        // GSAP Continuous Animations
+        gsap.to(timeDisplay, {
+            scale: 1.03,
+            duration: 4,
+            repeat: -1,
+            yoyo: true,
+            ease: "power1.inOut"
+        });
+
+        gsap.to(bgGlow, {
+            x: "15vw",
+            y: "10vh",
+            duration: 10,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+        });
+
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
